@@ -1,1 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="space">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FANTOM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div id="customBgLayer"></div>
 
+  <!-- LOCK / ONBOARDING SCREEN -->
+  <div id="lockScreen" class="overlay hidden">
+    <div class="lock-card glass-card">
+      <div class="status-pill"><span class="dot"></span> ACCESS GATE</div>
+      <h1 class="brand-title small">FANTOM</h1>
+      <p class="subtitle">Enter your info to continue</p>
+
+      <div id="lockForm">
+        <div class="field-row">
+          <div class="field">
+            <label for="firstNameInput">First Name</label>
+            <input id="firstNameInput" type="text" placeholder="First name" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="lastNameInput">Last Name</label>
+            <input id="lastNameInput" type="text" placeholder="Last name" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sectionSelect">Class Section</label>
+          <select id="sectionSelect">
+            <option value="">Select section...</option>
+            <option value="8A">8A</option>
+            <option value="8B">8B</option>
+            <option value="8C">8C</option>
+            <option value="8D">8D</option>
+            <option value="8E">8E</option>
+            <option value="8F">8F</option>
+          </select>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="termsCheckbox" type="checkbox" />
+          <span>I agree to the portal rules &amp; terms.</span>
+        </label>
+
+        <p id="lockError" class="error-text"></p>
+        <button id="unlockBtn" class="btn primary full">Enter Portal</button>
+      </div>
+
+      <div id="lockedOutView" class="hidden">
+        <p class="error-text big">Access Restricted</p>
+        <p class="subtitle">This portal is only unlocked for approved sections. Enter Admin PIN to override.</p>
+        <div class="field">
+          <label for="overridePinInput">Admin PIN</label>
+          <input id="overridePinInput" type="password" placeholder="••••" inputmode="numeric" />
+        </div>
+        <button id="overridePinBtn" class="btn primary full">Unlock with PIN</button>
+      </div>
+
+      <button id="lockAdminLink" class="text-link">Admin Login</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell">
+    <header class="topbar glass-bar">
+      <div class="logo-btn" id="logoBtn" title="FANTOM Home">
+        <span class="logo-mark">◆</span> FANTOM
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-btn active" data-tab="home">Home</button>
+        <button class="nav-btn" data-tab="games">Games</button>
+        <button class="nav-btn" data-tab="browser">Browser</button>
+        <button class="nav-btn" data-tab="settings">Settings</button>
+      </nav>
+
+      <div class="top-actions">
+        <span id="headerTimer" class="pill-stat">00:00</span>
+        <button id="adminOpenBtn" class="btn ghost sm">Admin</button>
+        <button id="fullscreenBtn" class="btn ghost sm">Fullscreen</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- HOME -->
+      <section id="tab-home" class="tab-view active">
+        <div class="hero">
+          <div class="status-pill"><span class="dot"></span> SPACE MODE ACTIVE</div>
+          <h1 class="brand-title">FANTOM</h1>
+          <p class="hero-sub">Fast, clean hub for physics sports games, live search, and custom themes.</p>
+
+          <div class="hero-grid">
+            <button class="action-card glass-card" data-tab-jump="games">
+              <span class="icon">🎮</span>
+              <strong>Games</strong>
+              <small>Basketball 2P, Soccer 2P &amp; Classics</small>
+            </button>
+            <button class="action-card glass-card" data-tab-jump="browser">
+              <span class="icon">🌐</span>
+              <strong>Browser</strong>
+              <small>Live search + quick launch</small>
+            </button>
+            <button class="action-card glass-card" data-tab-jump="settings">
+              <span class="icon">⚙️</span>
+              <strong>Settings</strong>
+              <small>Themes, background &amp; music</small>
+            </button>
+          </div>
+
+          <div class="quick-strip glass-card">
+            <span class="strip-label">Quick Launch</span>
+            <div class="strip-buttons">
+              <button class="chip" onclick="launchGame('basketball')">🏀 Basketball 2P</button>
+              <button class="chip" onclick="launchGame('soccer')">⚽ Soccer 2P</button>
+              <button class="chip" onclick="launchGame('snake')">🐍 Neon Snake</button>
+              <button class="chip" onclick="launchGame('pong')">🏓 Void Pong 2P</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAMES -->
+      <section id="tab-games" class="tab-view">
+        <div class="section-head">
+          <h2>Games Library</h2>
+          <input id="gameSearchInput" class="search-input" type="text" placeholder="Filter games..." />
+        </div>
+        <div id="gamesGrid" class="games-grid"></div>
+      </section>
+
+      <!-- BROWSER -->
+      <section id="tab-browser" class="tab-view">
+        <div class="glass-card panel">
+          <div class="section-head">
+            <h2>Search Browser</h2>
+            <span class="pill-stat">Live Wikipedia Preview</span>
+          </div>
+          <form id="browserForm" class="browser-bar">
+            <input id="browserQueryInput" class="search-input flex-1" type="text" placeholder="Search anything..." autocomplete="off" />
+            <button type="submit" class="btn primary">Search</button>
+          </form>
+
+          <div class="engine-row">
+            <button type="button" class="chip" onclick="openExternalSearch('ddg')">DuckDuckGo ↗</button>
+            <button type="button" class="chip" onclick="openExternalSearch('google')">Google ↗</button>
+            <button type="button" class="chip" onclick="openExternalSearch('bing')">Bing ↗</button>
+            <button type="button" class="chip" onclick="openExternalSearch('wiki')">Wikipedia ↗</button>
+          </div>
+
+          <div id="browserResults" class="results-list">
+            <p class="muted">Type a query above and press <strong>Enter</strong> to see live results right inside FANTOM.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="tab-settings" class="tab-view">
+        <div class="settings-grid">
+          <div class="glass-card panel">
+            <h3>Theme</h3>
+            <div class="theme-grid">
+              <button class="chip theme-btn" data-theme="space">Space</button>
+              <button class="chip theme-btn" data-theme="neon">Neon</button>
+              <button class="chip theme-btn" data-theme="written">Written</button>
+              <button class="chip theme-btn" data-theme="retro">Retro</button>
+            </div>
+          </div>
+
+          <div class="glass-card panel">
+            <h3>Session Stats</h3>
+            <p class="muted">Active time this session: <strong id="settingsTimer">00:00</strong></p>
+            <p class="muted">User: <strong id="settingsUserName">Guest</strong></p>
+            <button id="relockBtn" class="btn ghost sm">Lock Portal</button>
+          </div>
+
+          <div class="glass-card panel">
+            <h3>Custom Background</h3>
+            <div class="field">
+              <label for="customBgInput">Image / Canva URL</label>
+              <input id="customBgInput" type="url" placeholder="https://..." />
+            </div>
+            <div class="btn-row">
+              <button id="applyBgBtn" class="btn primary sm">Apply</button>
+              <button id="clearBgBtn" class="btn ghost sm">Clear</button>
+            </div>
+          </div>
+
+          <div class="glass-card panel">
+            <h3>Background Music</h3>
+            <div class="field">
+              <label for="musicUrlInput">Direct Audio URL (MP3/OGG)</label>
+              <input id="musicUrlInput" type="url" placeholder="https://..." />
+            </div>
+            <div class="btn-row">
+              <button id="playMusicBtn" class="btn primary sm">Play</button>
+              <button id="stopMusicBtn" class="btn ghost sm">Stop</button>
+            </div>
+            <audio id="bgAudio" loop></audio>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- GAME MODAL -->
+  <div id="gameModal" class="overlay hidden">
+    <div id="gameWindow" class="game-window glass-card">
+      <div class="game-topbar">
+        <strong id="gameTitle">Game</strong>
+        <div class="btn-row">
+          <button id="theaterBtn" class="btn ghost sm">Theater Mode</button>
+          <button id="closeGameBtn" class="btn danger sm">Close (Esc)</button>
+        </div>
+      </div>
+      <iframe id="gameFrame" title="FANTOM Game" allow="fullscreen" tabindex="0"></iframe>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="overlay hidden">
+    <div class="lock-card glass-card">
+      <div class="section-head">
+        <h3>Admin Panel</h3>
+        <button id="closeAdminBtn" class="btn ghost sm">✕</button>
+      </div>
+
+      <div id="adminLoginView">
+        <div class="field">
+          <label for="adminPinInput">Enter Admin PIN</label>
+          <input id="adminPinInput" type="password" placeholder="••••" inputmode="numeric" />
+        </div>
+        <p id="adminError" class="error-text"></p>
+        <button id="adminLoginBtn" class="btn primary full">Unlock Admin</button>
+      </div>
+
+      <div id="adminPanelView" class="hidden">
+        <p class="muted">Admin Mode Active. Lock screen controls:</p>
+        <div class="btn-row vertical">
+          <button id="adminUnlockSiteBtn" class="btn primary full">Bypass / Unlock Portal</button>
+          <button id="adminResetUserBtn" class="btn ghost full">Reset Saved User</button>
+          <button id="adminLogoutBtn" class="btn danger full">Close Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
